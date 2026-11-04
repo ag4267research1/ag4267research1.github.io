@@ -1,0 +1,102 @@
+{{- /* Usage: {{< pdfslider bundle="/news/media/INFORMS_2026" src="slides.pdf" title="Slides" >}} */ -}}
+{{- $bundle := site.GetPage (.Get "bundle") -}}
+{{- $pdf := $bundle.Resources.GetMatch (.Get "src") -}}
+{{- $id := printf "pdfslider-%d" (.Ordinal) -}}
+<div class="pdfslider" id="{{ $id }}" data-src="{{ $pdf.RelPermalink }}">
+  <div class="pdfslider-bar">
+    <span class="pdfslider-title">{{ .Get "title" | default "Slides" }}</span>
+    <a class="pdfslider-btn" href="{{ $pdf.RelPermalink }}" download>Download PDF</a>
+  </div>
+  <div class="pdfslider-stage">
+    <button type="button" class="pdfslider-nav prev" aria-label="Previous slide">&#10094;</button>
+    <canvas></canvas>
+    <button type="button" class="pdfslider-nav next" aria-label="Next slide">&#10095;</button>
+    <div class="pdfslider-status">Loading slides…</div>
+  </div>
+  <div class="pdfslider-foot">
+    <span class="pdfslider-count">–</span>
+    <button type="button" class="pdfslider-btn pdfslider-full">Full screen</button>
+  </div>
+</div>
+{{- if not (.Page.Scratch.Get "pdfslider-assets") }}
+{{- .Page.Scratch.Set "pdfslider-assets" true }}
+<style>
+  .pdfslider { margin: 2rem 0; border: 1px solid #e5e7eb; border-radius: .5rem; overflow: hidden; background: #fff; }
+  .pdfslider-bar, .pdfslider-foot { display: flex; align-items: center; justify-content: space-between; padding: .5rem .75rem; background: #f3f4f6; font-size: .875rem; }
+  .pdfslider-title { font-weight: 600; }
+  .pdfslider-btn { padding: .25rem .75rem; border: 1px solid #2563eb; background: #2563eb; color: #fff !important; font-size: .8125rem; text-decoration: none !important; cursor: pointer; }
+  .pdfslider-btn:hover { background: #1d4ed8; }
+  .pdfslider-stage { position: relative; background: #111827; display: flex; justify-content: center; align-items: center; min-height: 200px; }
+  .pdfslider-stage canvas { display: block; max-width: 100%; height: auto; }
+  .pdfslider-nav { position: absolute; top: 50%; transform: translateY(-50%); border: 0; width: 2.5rem; height: 3.5rem; background: rgba(0,0,0,.45); color: #fff; font-size: 1.25rem; cursor: pointer; }
+  .pdfslider-nav:hover { background: rgba(0,0,0,.7); }
+  .pdfslider-nav.prev { left: 0; } .pdfslider-nav.next { right: 0; }
+  .pdfslider-status { position: absolute; color: #d1d5db; font-size: .875rem; pointer-events: none; }
+  .pdfslider-stage:fullscreen { background: #000; }
+  .pdfslider-stage:fullscreen canvas { max-height: 100vh; width: auto; }
+</style>
+<script>
+(function () {
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  var WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  function load(cb) {
+    if (window.pdfjsLib) return cb();
+    var s = document.createElement("script");
+    s.src = PDFJS; s.onload = cb;
+    s.onerror = function () { document.querySelectorAll(".pdfslider-status").forEach(function (e) { e.textContent = "Could not load the viewer — use the download button."; }); };
+    document.head.appendChild(s);
+  }
+  function init(root) {
+    var canvas = root.querySelector("canvas"), ctx = canvas.getContext("2d");
+    var stage = root.querySelector(".pdfslider-stage");
+    var status = root.querySelector(".pdfslider-status"), count = root.querySelector(".pdfslider-count");
+    var pdf, num = 1, busy = false, pending = null;
+    function render(n) {
+      busy = true;
+      pdf.getPage(n).then(function (page) {
+        var base = page.getViewport({ scale: 1 });
+        var width = Math.min(stage.clientWidth || 800, 1400);
+        if (document.fullscreenElement === stage) width = Math.min(window.innerWidth, window.innerHeight * base.width / base.height);
+        var scale = width / base.width, dpr = window.devicePixelRatio || 1;
+        var vp = page.getViewport({ scale: scale * dpr });
+        canvas.width = vp.width; canvas.height = vp.height;
+        canvas.style.width = (vp.width / dpr) + "px";
+        return page.render({ canvasContext: ctx, viewport: vp }).promise;
+      }).then(function () {
+        busy = false; status.style.display = "none";
+        count.textContent = "Slide " + n + " of " + pdf.numPages;
+        if (pending !== null) { var p = pending; pending = null; render(p); }
+      });
+    }
+    function go(n) {
+      if (!pdf || n < 1 || n > pdf.numPages) return;
+      num = n;
+      if (busy) pending = n; else render(n);
+    }
+    root.querySelector(".prev").onclick = function () { go(num - 1); };
+    root.querySelector(".next").onclick = function () { go(num + 1); };
+    root.querySelector(".pdfslider-full").onclick = function () { if (stage.requestFullscreen) stage.requestFullscreen(); };
+    stage.setAttribute("tabindex", "0");
+    root.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { go(num + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { go(num - 1); e.preventDefault(); }
+    });
+    var tx, ty;
+    stage.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    stage.addEventListener("touchend", function (e) {
+      var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? num + 1 : num - 1);
+    }, { passive: true });
+    document.addEventListener("fullscreenchange", function () { if (pdf) render(num); });
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (pdf && !document.fullscreenElement) go(num); }, 200); });
+    pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER;
+    pdfjsLib.getDocument(root.dataset.src).promise.then(function (doc) { pdf = doc; render(1); },
+      function () { status.textContent = "Could not load the slides — use the download button."; });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var roots = document.querySelectorAll(".pdfslider");
+    if (roots.length) load(function () { roots.forEach(init); });
+  });
+})();
+</script>
+{{- end }}
