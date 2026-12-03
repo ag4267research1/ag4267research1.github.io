@@ -1,0 +1,134 @@
+{{- /* Usage: {{< pdfposter bundle="/news/media/SIAM DMV" src="poster.pdf" title="Poster" >}} */ -}}
+{{- $bundle := site.GetPage (.Get "bundle") -}}
+{{- $pdf := $bundle.Resources.GetMatch (.Get "src") -}}
+<div class="pdfposter" data-src="{{ $pdf.RelPermalink }}">
+  <div class="pdfposter-bar">
+    <span class="pdfposter-title">{{ .Get "title" | default "Poster" }}</span>
+    <span class="pdfposter-tools">
+      <button type="button" class="pdfposter-btn out" aria-label="Zoom out">&minus;</button>
+      <span class="pdfposter-zoom">100%</span>
+      <button type="button" class="pdfposter-btn in" aria-label="Zoom in">+</button>
+      <button type="button" class="pdfposter-btn fit">Fit</button>
+      <button type="button" class="pdfposter-btn full">Full screen</button>
+      <a class="pdfposter-btn" href="{{ $pdf.RelPermalink }}" download>Download PDF</a>
+    </span>
+  </div>
+  <div class="pdfposter-stage">
+    <canvas></canvas>
+    <div class="pdfposter-status">Loading poster…</div>
+  </div>
+  <div class="pdfposter-hint">Zoom with the buttons, double-click, or ctrl/pinch-scroll. Drag to pan.</div>
+</div>
+{{- if not (.Page.Scratch.Get "pdfposter-assets") }}
+{{- .Page.Scratch.Set "pdfposter-assets" true }}
+<style>
+  .pdfposter { width: min(1400px, 94vw); margin: 2.5rem 0 2.5rem calc(50% - min(700px, 47vw)); border-radius: .5rem; overflow: hidden; background: #fff; box-shadow: 0 2px 16px rgba(0,0,0,.12); }
+  .pdfposter-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; padding: .6rem .9rem; background: #fff; border-bottom: 1px solid #eef0f3; font-size: .875rem; }
+  .pdfposter-title { font-weight: 600; }
+  .pdfposter-tools { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  .pdfposter-zoom { min-width: 3rem; text-align: center; }
+  .pdfposter-btn { padding: .25rem .7rem; border: 1px solid #2563eb; background: #2563eb; color: #fff !important; font-size: .8125rem; text-decoration: none !important; cursor: pointer; }
+  .pdfposter-btn:hover { background: #1d4ed8; }
+  .pdfposter-stage { position: relative; background: #fff; overflow: auto; cursor: grab; min-height: 200px; }
+  .pdfposter-stage.dragging { cursor: grabbing; user-select: none; }
+  .pdfposter-stage canvas { display: block; margin: 0 auto; }
+  .pdfposter-status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: .875rem; pointer-events: none; }
+  .pdfposter-hint { padding: .4rem .75rem; background: #fff; border-top: 1px solid #eef0f3; color: #9ca3af; font-size: .75rem; text-align: center; }
+  .pdfposter-stage:fullscreen { height: 100vh !important; background: #000; }
+</style>
+<script>
+(function () {
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  var WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  var STEPS = [1, 1.5, 2, 3, 4], MAX_PIXELS = 36e6;
+  function load(cb) {
+    if (window.pdfjsLib) return cb();
+    var s = document.createElement("script");
+    s.src = PDFJS; s.onload = cb;
+    s.onerror = function () { document.querySelectorAll(".pdfposter-status").forEach(function (e) { e.textContent = "Could not load the viewer — use the download button."; }); };
+    document.head.appendChild(s);
+  }
+  function init(root) {
+    var stage = root.querySelector(".pdfposter-stage"), canvas = root.querySelector("canvas");
+    var status = root.querySelector(".pdfposter-status"), label = root.querySelector(".pdfposter-zoom");
+    var page, base, zoom = 1, token = 0, timer;
+    function stageWidth() { return stage.clientWidth || root.clientWidth; }
+    function aspect() { return base.height / base.width; }
+    function fitHeight() { return Math.round(stageWidth() * aspect()); }
+    function layout() {
+      if (!document.fullscreenElement) stage.style.height = fitHeight() + "px";
+      canvas.style.width = Math.round(stageWidth() * zoom) + "px";
+      canvas.style.height = Math.round(stageWidth() * zoom * aspect()) + "px";
+      label.textContent = Math.round(zoom * 100) + "%";
+    }
+    function render() {
+      var my = ++token, cssW = stageWidth() * zoom, cssH = cssW * aspect();
+      var q = Math.min(window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / (cssW * cssH)));
+      var vp = page.getViewport({ scale: (cssW / base.width) * q });
+      var off = document.createElement("canvas");
+      off.width = Math.round(vp.width); off.height = Math.round(vp.height);
+      page.render({ canvasContext: off.getContext("2d"), viewport: vp }).promise.then(function () {
+        if (my !== token) return;
+        canvas.width = off.width; canvas.height = off.height;
+        canvas.getContext("2d").drawImage(off, 0, 0);
+        status.style.display = "none";
+      });
+    }
+    function setZoom(z, cx, cy) {
+      z = Math.max(1, Math.min(STEPS[STEPS.length - 1], z));
+      if (z === zoom) return;
+      var oldW = canvas.offsetWidth, oldH = canvas.offsetHeight;
+      var px = cx === undefined ? stage.clientWidth / 2 : cx, py = cy === undefined ? stage.clientHeight / 2 : cy;
+      var fx = (stage.scrollLeft + px) / oldW, fy = (stage.scrollTop + py) / oldH;
+      zoom = z; layout();
+      stage.scrollLeft = fx * canvas.offsetWidth - px;
+      stage.scrollTop = fy * canvas.offsetHeight - py;
+      clearTimeout(timer); timer = setTimeout(render, 120);
+    }
+    function step(dir) {
+      var i = STEPS.findIndex(function (s) { return s >= zoom - 1e-6; });
+      if (dir > 0) setZoom(STEPS[Math.min(i + 1, STEPS.length - 1)]);
+      else setZoom(STEPS[Math.max(i - 1, 0)]);
+    }
+    root.querySelector(".in").onclick = function () { step(1); };
+    root.querySelector(".out").onclick = function () { step(-1); };
+    root.querySelector(".fit").onclick = function () { setZoom(1); };
+    root.querySelector(".full").onclick = function () { if (stage.requestFullscreen) stage.requestFullscreen(); };
+    stage.addEventListener("dblclick", function (e) {
+      var r = stage.getBoundingClientRect();
+      setZoom(zoom > 1 ? 1 : 2.5, e.clientX - r.left, e.clientY - r.top);
+    });
+    stage.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      var r = stage.getBoundingClientRect();
+      setZoom(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    var drag;
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop };
+      stage.setPointerCapture(e.pointerId); stage.classList.add("dragging");
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      stage.scrollLeft = drag.l - (e.clientX - drag.x);
+      stage.scrollTop = drag.t - (e.clientY - drag.y);
+    });
+    function endDrag() { drag = null; stage.classList.remove("dragging"); }
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+    document.addEventListener("fullscreenchange", function () { layout(); clearTimeout(timer); timer = setTimeout(render, 120); });
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { layout(); render(); }, 200); });
+    pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER;
+    pdfjsLib.getDocument(root.dataset.src).promise.then(function (doc) { return doc.getPage(1); }).then(function (p) {
+      page = p; base = p.getViewport({ scale: 1 }); layout(); render();
+    }, function () { status.textContent = "Could not load the poster — use the download button."; });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var roots = document.querySelectorAll(".pdfposter");
+    if (roots.length) load(function () { roots.forEach(init); });
+  });
+})();
+</script>
+{{- end }}

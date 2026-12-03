@@ -1,8 +1,9 @@
 {{- /* Usage: {{< newsimg bundle="/news/media/INFORMS_2026" src="IMG_5123.JPG" alt="..." caption="..." >}} */ -}}
 {{- $bundle := site.GetPage (.Get "bundle") -}}
-{{- $img := $bundle.Resources.GetMatch (.Get "src") -}}
-{{- $web := $img.Resize "1600x q80" -}}
-<figure class="news-figure">
+{{- $img := ($bundle.Resources.GetMatch (.Get "src")).Filter images.AutoOrient -}}
+{{- $portrait := gt $img.Height $img.Width -}}
+{{- $web := cond $portrait ($img.Resize "1200x q80") ($img.Resize "1600x q80") -}}
+<figure class="news-figure{{ if $portrait }} portrait{{ end }}">
   <a href="{{ $web.RelPermalink }}" target="_blank" rel="noopener">
     <img src="{{ $web.RelPermalink }}" alt="{{ .Get "alt" }}" width="{{ $web.Width }}" height="{{ $web.Height }}" loading="lazy">
   </a>
@@ -13,6 +14,7 @@
 <style>
   .news-figure { margin: 1.5rem 0; }
   .news-figure img { width: 100%; height: auto; display: block; border-radius: .5rem; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+  .news-figure.portrait { max-width: 60%; margin-left: auto; margin-right: auto; }
   .news-figure figcaption { margin-top: .5rem; text-align: center; font-size: .875rem; color: #6b7280; }
 </style>
 {{- end }}
