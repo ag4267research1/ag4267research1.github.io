@@ -12,8 +12,8 @@
     "icon": "bi bi-cpu"
   },
   {
-    "title": "Research Projects",
-    "description": "Ongoing research projects, experiments, and computational studies.",
+    "title": "Research Papers",
+    "description": "Research papers, experiments, and computational studies.",
     "link": "/products/",
     "icon": "bi bi-lightning-charge"
   }

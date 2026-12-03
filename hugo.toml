@@ -71,7 +71,7 @@ meta_twitter_card = "summary_large_image"
 [menu]
   [[menu.main]]
     identifier = "products"
-    name = "Projects"
+    name = "Research Papers"
     url = "/products/"
     weight = 1
 
