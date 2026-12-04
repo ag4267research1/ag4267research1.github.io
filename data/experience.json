@@ -1,0 +1,176 @@
+{
+  "research": [
+    {
+      "org": "University of Maryland, Baltimore County (UMBC)",
+      "short": "UMBC",
+      "location": "Maryland, USA",
+      "flag": "🇺🇸",
+      "role": "Graduate Student, Research Assistant — Applied Mathematics",
+      "start": "Aug 2025",
+      "end": "Present",
+      "startYear": 2025,
+      "current": true,
+      "tags": ["Quantum algorithms", "PDE-constrained optimization", "AI-native numerics"],
+      "bullets": [
+        "Research Assistant since Jun 2026.",
+        "Advised by Dr. Mohammadhossein Mohammadisiahroudi and Dr. Matthias Gobbert.",
+        "Researching hybrid quantum algorithms for PDE-constrained optimization.",
+        "Developing AI native numerical methods to solve PDEs and PDE constrained optimization problems."
+      ]
+    },
+    {
+      "org": "Fraunhofer FHR",
+      "location": "Bonn, Germany",
+      "flag": "🇩🇪",
+      "role": "Research Assistant — Algorithm and Software Development",
+      "start": "Jun 2022",
+      "end": "Dec 2022",
+      "startYear": 2022,
+      "tags": ["C++", "Qt", "Linux", "MODBUS/TCP"],
+      "bullets": [
+        "Developed and implemented software components for the GESTRA project, focusing on system reliability and performance optimization.",
+        "Established a communication network using MODBUS/TCP protocol for multiple Pqube3 devices.",
+        "Contributed to monitoring for the GESTRA radar project, ensuring seamless integration of subsystems.",
+        "Utilized Qt Framework, C++, Linux for implementation."
+      ]
+    },
+    {
+      "org": "Fraunhofer MEVIS",
+      "location": "Bremen, Germany",
+      "flag": "🇩🇪",
+      "role": "Bachelor Thesis",
+      "start": "Mar 2022",
+      "end": "Dec 2022",
+      "startYear": 2022,
+      "tags": ["GANs", "Transformers", "PyTorch", "NumPy"],
+      "bullets": [
+        "Conducted comprehensive literature research on Generative Adversarial Networks (GAN), with a focus on transformer-based architectures and advanced image generation techniques.",
+        "Worked extensively on developing a novel metric for comparing the quality of GAN-generated images, building upon the Fréchet Inception Distance (FID) metric and leveraging Transformer Architecture to improve comparison precision.",
+        "Contributed to the metric’s implementation using PyTorch and NumPy, focusing on efficient processing of large image datasets.",
+        "Explored the use of a Transformer for comparing and analyzing GAN-generated images."
+      ]
+    },
+    {
+      "org": "3d.aero",
+      "location": "Hamburg, Germany",
+      "flag": "🇩🇪",
+      "role": "Working Student — Algorithm and Software Development",
+      "start": "Sep 2021",
+      "end": "Feb 2022",
+      "startYear": 2021,
+      "tags": ["C#", "XAML", "Computer vision"],
+      "bullets": [
+        "Researched and worked on 2D/3D image-processing and computer-vision algorithms in C# for industrial applications, focusing on image detection and processing.",
+        "Implemented user interface components using XAML to improve usability and user experience.",
+        "Worked independently to address challenging technical problems, ensuring efficient and reliable solutions."
+      ]
+    },
+    {
+      "org": "Fraunhofer IPA",
+      "location": "Stuttgart, Germany",
+      "flag": "🇩🇪",
+      "role": "Internship — Software and Algorithm Development",
+      "start": "Jun 2021",
+      "end": "Aug 2021",
+      "startYear": 2021,
+      "tags": ["PCL", "OpenCV", "HDF5", "Bin picking"],
+      "bullets": [
+        "Worked on automatic grasp-generation algorithms for bin-picking systems, with a focus on improving operational accuracy.",
+        "Analyzed and improved existing algorithms for bin-picking systems to increase operational accuracy.",
+        "Developed and implemented an algorithm to convert .stl files to .pcd format, optimizing point cloud data for 3D processing.",
+        "Used PCL, OpenCV, and HDF5 to streamline algorithm development.",
+        "Reduced time complexity of algorithms by identifying and optimizing performance bottlenecks.",
+        "Gained hands-on experience in integrating advanced algorithms into industrial automation systems."
+      ]
+    }
+  ],
+  "teaching": [
+    {
+      "org": "University of Maryland Baltimore County",
+      "location": "Baltimore County, Maryland",
+      "flag": "🇺🇸",
+      "role": "Teaching Assistant — Mathematics Department",
+      "start": "Aug 2025",
+      "end": "Jun 2026",
+      "startYear": 2025,
+      "tags": ["Calculus II", "Multivariable Calculus"],
+      "bullets": [
+        "Delivered tutorials and practice materials for students in Calculus II, Multivariable Calculus.",
+        "Graded quizzes and exams, providing constructive feedback to improve student performance."
+      ]
+    },
+    {
+      "org": "Drexel University",
+      "location": "Philadelphia, Pennsylvania",
+      "flag": "🇺🇸",
+      "role": "Teaching Assistant — Mathematics Department",
+      "start": "Jan 2023",
+      "end": "Jun 2025",
+      "startYear": 2023,
+      "tags": ["Multivariable Calculus", "Probability", "Intro to Analysis"],
+      "bullets": [
+        "Delivered tutorials and personalized learning sessions for students in Multivariable Calculus, Probability, and Intro to Analysis.",
+        "Graded assignments and exams, providing constructive feedback to improve student performance.",
+        "Assisted students with a wide range of mathematics courses at the Math Resource Center, providing support tailored to their specific questions and challenges."
+      ]
+    },
+    {
+      "org": "Constructor University",
+      "location": "Bremen, Germany",
+      "flag": "🇩🇪",
+      "role": "Teaching Assistant — Stochastic Methods",
+      "start": "Sep 2022",
+      "end": "Dec 2022",
+      "startYear": 2022,
+      "tags": ["Black–Scholes", "Monte Carlo", "Python"],
+      "bullets": [
+        "Topics: Binomial tree models, Discrete Brownian paths, stochastic integrals and ODEs, Ito’s Lemma, Monte-Carlo methods, finite differences solutions, the Black-Scholes equation, and an introduction to time series analysis, parameter estimation, and calibration.",
+        "Addressed student questions on these topics during office hours and tutorials.",
+        "Graded and automated a portion of the grading for assignments using Python scripts, reducing feedback turnaround time."
+      ]
+    },
+    {
+      "org": "Constructor University",
+      "location": "Bremen, Germany",
+      "flag": "🇩🇪",
+      "role": "Teaching Assistant — Applied Dynamical Systems",
+      "start": "Sep 2021",
+      "end": "Dec 2021",
+      "startYear": 2021,
+      "tags": ["ODE solvers", "Chaos", "Python", "Mathematica"],
+      "bullets": [
+        "Topics: ODE solvers (forward, backward euler methods, etc.), Logistic Map, Simple Model of Biochemical Switches and Oscillators, Chua’s Circuit, Cellular Automata and Belousov–Zhabotinsky reaction.",
+        "Delivered tutorials and addressed student questions on these topics.",
+        "Graded assignments and reports involving Python and Mathematica, ensuring detailed feedback and improvements."
+      ]
+    },
+    {
+      "org": "Constructor University",
+      "location": "Bremen, Germany",
+      "flag": "🇩🇪",
+      "role": "Teaching Assistant — Human Computer Interaction",
+      "start": "Sep 2021",
+      "end": "Dec 2021",
+      "startYear": 2021,
+      "tags": ["OpenCV", "C++", "CMake", "NodeJS"],
+      "bullets": [
+        "Guided students in face detection, optical flow estimation, and GUI development using OpenCV, C++, CMake, and NodeJS.",
+        "Provided detailed assignment feedback, enhancing students’ practical understanding of computer vision concepts."
+      ]
+    },
+    {
+      "org": "Constructor University",
+      "location": "Bremen, Germany",
+      "flag": "🇩🇪",
+      "role": "Teaching Assistant — Human Computer Interaction",
+      "start": "Feb 2021",
+      "end": "May 2021",
+      "startYear": 2021,
+      "tags": ["OpenCV", "C++", "Computer vision"],
+      "bullets": [
+        "Helped write lecture slides and guided students in implementing face detection, optical flow estimation, and GUI.",
+        "Graded assignments, focusing on computer vision tasks using OpenCV and C++."
+      ]
+    }
+  ]
+}

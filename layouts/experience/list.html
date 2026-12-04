@@ -1,0 +1,245 @@
+{{ define "main" }}
+{{- $data := hugo.Data.experience -}}
+{{- $panels := slice
+      (dict "key" "research" "label" "Research" "icon" "🔬" "items" $data.research)
+      (dict "key" "teaching" "label" "Teaching" "icon" "🎓" "items" $data.teaching) -}}
+<div class="xp mx-auto my-10 max-w-6xl px-4">
+  <header class="xp-hero">
+    <h1 class="title text-4xl font-bold mb-4">{{ .Title }}</h1>
+    <div class="xp-intro">{{ .Content }}</div>
+
+    <div class="xp-tabs" role="tablist" aria-label="Experience type">
+      <span class="xp-pill" aria-hidden="true"></span>
+      {{ range $i, $p := $panels }}
+      <button type="button" role="tab" class="xp-tab{{ if eq $i 0 }} active{{ end }}" id="tab-{{ $p.key }}" data-panel="{{ $p.key }}" aria-controls="panel-{{ $p.key }}" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}">
+        <span class="xp-tab-icon">{{ $p.icon }}</span>{{ $p.label }}<span class="xp-count">{{ len $p.items }}</span>
+      </button>
+      {{ end }}
+    </div>
+  </header>
+
+  {{ range $i, $p := $panels }}
+  {{- $items := $p.items -}}
+  {{- $orgs := slice -}}
+  {{- range $items }}{{ $orgs = $orgs | append .org }}{{ end -}}
+  {{- $first := index (sort $items "startYear") 0 -}}
+  <section class="xp-panel{{ if eq $i 0 }} active{{ end }}" id="panel-{{ $p.key }}" role="tabpanel" aria-labelledby="tab-{{ $p.key }}">
+    <h2 class="xp-panel-title">{{ $p.label }}</h2>
+
+    <div class="xp-stats">
+      <div class="xp-stat"><b>{{ len $items }}</b><span>{{ if eq (len $items) 1 }}role{{ else }}roles{{ end }}</span></div>
+      <div class="xp-stat"><b>{{ len (uniq $orgs) }}</b><span>institutions</span></div>
+      <div class="xp-stat"><b>{{ $first.startYear }}</b><span>since</span></div>
+    </div>
+
+    <div class="xp-timeline">
+      <div class="xp-line"><div class="xp-progress"></div></div>
+
+      {{- $prevYear := 0 -}}
+      {{ range $n, $e := $items }}
+      {{ if ne $e.startYear $prevYear }}
+      <div class="xp-year"><span>{{ $e.startYear }}</span></div>
+      {{ end }}
+      {{- $prevYear = $e.startYear -}}
+      <article class="xp-item {{ if eq (mod $n 2) 0 }}left{{ else }}right{{ end }}{{ if $e.current }} current{{ end }}">
+        <span class="xp-node" aria-hidden="true"></span>
+        <details class="xp-card"{{ if $e.current }} open{{ end }}>
+          <summary>
+            <div class="xp-date">
+              <span>{{ $e.start }} – {{ $e.end }}</span>
+              {{ if $e.current }}<span class="xp-now">Now</span>{{ end }}
+            </div>
+            <h3 class="xp-role">{{ $e.role }}</h3>
+            <div class="xp-org"><span class="xp-flag">{{ $e.flag }}</span>{{ $e.org }}<span class="xp-sep">·</span>{{ $e.location }}</div>
+            {{ with $e.tags }}
+            <div class="xp-tags">{{ range . }}<span>{{ . }}</span>{{ end }}</div>
+            {{ end }}
+            <span class="xp-chevron" aria-hidden="true"></span>
+          </summary>
+          <ul class="xp-bullets">
+            {{ range $e.bullets }}<li>{{ . }}</li>{{ end }}
+          </ul>
+        </details>
+      </article>
+      {{ end }}
+
+      <div class="xp-end" aria-hidden="true"><span></span></div>
+    </div>
+  </section>
+  {{ end }}
+</div>
+
+<style>
+  .xp { --xp-blue: #2563eb; --xp-violet: #8b5cf6; --xp-cyan: #06b6d4; --xp-line: #e5e7eb; --xp-text: #1f2937; --xp-muted: #6b7280; }
+  .xp * { box-sizing: border-box; }
+
+  /* hero */
+  .xp-hero { position: relative; text-align: center; padding: 1.5rem 0 1rem; }
+  .xp-hero::before { content: ""; position: absolute; inset: -40px -16px auto -16px; height: 260px; z-index: -1; pointer-events: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+    background: radial-gradient(420px 180px at 25% 40%, rgba(37,99,235,.16), transparent 70%),
+                radial-gradient(420px 180px at 75% 30%, rgba(139,92,246,.16), transparent 70%),
+                radial-gradient(360px 160px at 50% 80%, rgba(6,182,212,.14), transparent 70%); }
+  .xp-hero .title { background: linear-gradient(90deg, var(--xp-blue), var(--xp-violet) 55%, var(--xp-cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
+  .xp-intro { max-width: 40rem; margin: 0 auto 1.75rem; color: var(--xp-muted); }
+
+  /* tabs */
+  .xp-tabs { position: relative; display: none; width: max-content; margin: 0 auto; padding: 5px; border-radius: 999px; background: #f3f4f6; box-shadow: inset 0 1px 3px rgba(0,0,0,.08); }
+  .xp-js .xp-tabs { display: flex; }
+  .xp-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: 0; border-radius: 999px; background: linear-gradient(135deg, var(--xp-blue), var(--xp-violet)); box-shadow: 0 4px 14px rgba(37,99,235,.35); transition: transform .35s cubic-bezier(.4,.2,.2,1), width .35s cubic-bezier(.4,.2,.2,1); }
+  .xp-tab { position: relative; z-index: 1; display: flex; align-items: center; gap: .45rem; padding: .55rem 1.35rem; border: 0; background: transparent; border-radius: 999px; font-weight: 600; font-size: .95rem; color: var(--xp-muted); cursor: pointer; transition: color .25s; }
+  .xp-tab.active { color: #fff; }
+  .xp-count { font-size: .7rem; padding: .05rem .45rem; border-radius: 999px; background: rgba(0,0,0,.08); }
+  .xp-tab.active .xp-count { background: rgba(255,255,255,.25); }
+
+  /* panels */
+  .xp-js .xp-panel { display: none; }
+  .xp-js .xp-panel.active { display: block; animation: xp-in .5s ease both; }
+  .xp-js .xp-panel-title { display: none; }
+  .xp-panel-title { text-align: center; font-size: 1.6rem; font-weight: 700; margin: 2.5rem 0 0; }
+  @keyframes xp-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .xp-stats { display: flex; justify-content: center; gap: 2.5rem; margin: 2rem 0 1rem; }
+  .xp-stat { text-align: center; }
+  .xp-stat b { display: block; font-size: 1.9rem; line-height: 1.1; background: linear-gradient(135deg, var(--xp-blue), var(--xp-violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .xp-stat span { font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: var(--xp-muted); }
+
+  /* timeline */
+  .xp-timeline { position: relative; padding: 1rem 0 1rem; }
+  .xp-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; border-radius: 4px; background: var(--xp-line); }
+  .xp-progress { width: 100%; height: 0; border-radius: 4px; background: linear-gradient(180deg, var(--xp-blue), var(--xp-violet) 60%, var(--xp-cyan)); box-shadow: 0 0 12px rgba(37,99,235,.55); }
+
+  .xp-year { position: relative; z-index: 2; display: flex; justify-content: center; margin: 1.5rem 0 .75rem; }
+  .xp-year span { padding: .3rem 1rem; border-radius: 999px; border: 2px solid var(--xp-line); background: #fff; font-weight: 700; font-size: .85rem; letter-spacing: .06em; color: var(--xp-text); }
+
+  .xp-item { position: relative; display: grid; grid-template-columns: 1fr 72px 1fr; margin: 0 0 1.5rem; }
+  .xp-item .xp-card { grid-row: 1; }
+  .xp-item.left .xp-card { grid-column: 1; }
+  .xp-item.right .xp-card { grid-column: 3; }
+  .xp-node { position: absolute; z-index: 2; top: 1.6rem; left: 50%; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #fff; border: 3px solid var(--xp-line); transition: border-color .4s, background .4s, box-shadow .4s, transform .4s; }
+  .xp-item.reached .xp-node { border-color: var(--xp-blue); background: linear-gradient(135deg, var(--xp-blue), var(--xp-violet)); box-shadow: 0 0 0 5px rgba(37,99,235,.15), 0 0 16px rgba(37,99,235,.5); transform: scale(1.08); }
+  .xp-item.current .xp-node::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--xp-blue); animation: xp-pulse 2s ease-out infinite; }
+  @keyframes xp-pulse { from { transform: scale(.55); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+
+  /* cards */
+  .xp-card { position: relative; border: 1px solid var(--xp-line); border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.05); transition: transform .3s, box-shadow .3s, border-color .3s; }
+  .xp-card:hover { transform: translateY(-3px); border-color: rgba(37,99,235,.45); box-shadow: 0 12px 30px rgba(37,99,235,.14); }
+  .xp-item.current .xp-card { border: 2px solid transparent; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, var(--xp-blue), var(--xp-violet), var(--xp-cyan)) border-box; }
+  .xp-card::before { content: ""; position: absolute; top: calc(1.6rem + 9px); width: 36px; height: 2px; background: var(--xp-line); transition: background .4s; }
+  .xp-item.left .xp-card::before { right: -36px; }
+  .xp-item.right .xp-card::before { left: -36px; }
+  .xp-item.reached .xp-card::before { background: linear-gradient(90deg, var(--xp-blue), var(--xp-violet)); }
+
+  .xp-card summary { list-style: none; cursor: pointer; padding: 1.1rem 3rem 1.1rem 1.35rem; position: relative; }
+  .xp-card summary::-webkit-details-marker { display: none; }
+  .xp-date { display: flex; align-items: center; gap: .5rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--xp-blue); margin-bottom: .35rem; }
+  .xp-now { padding: .1rem .5rem; border-radius: 999px; background: linear-gradient(135deg, var(--xp-blue), var(--xp-violet)); color: #fff; letter-spacing: .08em; }
+  .xp-role { margin: 0 0 .25rem; font-size: 1.1rem; line-height: 1.35; font-weight: 700; color: var(--xp-text); }
+  .xp-org { font-size: .875rem; color: var(--xp-muted); }
+  .xp-flag { margin-right: .4rem; }
+  .xp-sep { margin: 0 .4rem; opacity: .6; }
+  .xp-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .7rem; }
+  .xp-tags span { padding: .15rem .6rem; border-radius: 999px; background: rgba(37,99,235,.08); color: #1d4ed8; font-size: .72rem; font-weight: 600; }
+  .xp-chevron { position: absolute; top: 1.35rem; right: 1.25rem; width: 10px; height: 10px; border-right: 2px solid var(--xp-muted); border-bottom: 2px solid var(--xp-muted); transform: rotate(45deg); transition: transform .3s; }
+  .xp-card[open] .xp-chevron { transform: rotate(-135deg); top: 1.6rem; }
+  .xp-bullets { margin: 0; padding: 0 1.35rem 1.2rem 1.35rem; list-style: none; border-top: 1px dashed var(--xp-line); padding-top: .9rem; animation: xp-in .35s ease both; }
+  .xp-bullets li { position: relative; padding-left: 1.2rem; margin-bottom: .55rem; font-size: .9rem; line-height: 1.55; color: #4b5563; }
+  .xp-bullets li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, var(--xp-blue), var(--xp-violet)); }
+
+  .xp-end { display: flex; justify-content: center; position: relative; z-index: 2; }
+  .xp-end span { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--xp-line); }
+
+  /* scroll reveal (only when JS is running) */
+  .xp-js .xp-item { opacity: 0; transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .xp-js .xp-item.left { transform: translateX(-40px); }
+  .xp-js .xp-item.right { transform: translateX(40px); }
+  .xp-js .xp-item.in { opacity: 1; transform: none; }
+
+  /* mobile: single column, line on the left */
+  @media (max-width: 800px) {
+    .xp-line { left: 27px; margin-left: -2px; }
+    .xp-item { grid-template-columns: 54px 1fr; }
+    .xp-item.left .xp-card, .xp-item.right .xp-card { grid-column: 2; }
+    .xp-node { left: 27px; }
+    .xp-card::before, .xp-item.left .xp-card::before, .xp-item.right .xp-card::before { left: -17px; right: auto; width: 17px; }
+    .xp-year { justify-content: flex-start; }
+    .xp-year span { width: 54px; padding: .3rem 0; text-align: center; }
+    .xp-end { justify-content: flex-start; padding-left: 20px; }
+    .xp-js .xp-item.left, .xp-js .xp-item.right { transform: translateY(24px); }
+    .xp-stats { gap: 1.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xp *, .xp-js .xp-item { transition: none !important; animation: none !important; }
+    .xp-js .xp-item { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+(function () {
+  var root = document.querySelector(".xp");
+  if (!root) return;
+  root.classList.add("xp-js");
+  var tabs = root.querySelectorAll(".xp-tab"), panels = root.querySelectorAll(".xp-panel");
+  var pill = root.querySelector(".xp-pill");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function movePill() {
+    var a = root.querySelector(".xp-tab.active");
+    if (!a) return;
+    pill.style.width = a.offsetWidth + "px";
+    pill.style.transform = "translateX(" + (a.offsetLeft - 5) + "px)";
+  }
+
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }) : null;
+
+  function observe(panel) {
+    panel.querySelectorAll(".xp-item:not(.in)").forEach(function (it) {
+      if (io && !reduce) io.observe(it); else it.classList.add("in");
+    });
+  }
+
+  function progress() {
+    var panel = root.querySelector(".xp-panel.active");
+    if (!panel) return;
+    var tl = panel.querySelector(".xp-timeline"), bar = panel.querySelector(".xp-progress");
+    var r = tl.getBoundingClientRect(), mid = window.innerHeight * 0.55;
+    var h = Math.max(0, Math.min(r.height, mid - r.top));
+    bar.style.height = h + "px";
+    panel.querySelectorAll(".xp-item").forEach(function (it) {
+      var n = it.querySelector(".xp-node").getBoundingClientRect();
+      it.classList.toggle("reached", n.top + n.height / 2 < mid);
+    });
+  }
+
+  function show(key, push) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.panel === key;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    panels.forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + key); });
+    movePill();
+    observe(root.querySelector("#panel-" + key));
+    progress();
+    if (push && history.replaceState) history.replaceState(null, "", "#" + key);
+  }
+
+  tabs.forEach(function (t) { t.addEventListener("click", function () { show(t.dataset.panel, true); }); });
+  tabs.forEach(function (t, i) {
+    t.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); show(n.dataset.panel, true);
+    });
+  });
+
+  var start = (location.hash || "").replace("#", "");
+  show(root.querySelector("#panel-" + start) ? start : tabs[0].dataset.panel, false);
+  window.addEventListener("scroll", progress, { passive: true });
+  window.addEventListener("resize", function () { movePill(); progress(); });
+  window.addEventListener("load", movePill);
+})();
+</script>
+{{ end }}

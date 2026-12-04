@@ -17,7 +17,7 @@
             </div>
             <a href="{{ $page.Permalink }}" class="block">
                 <h2 class="text-xl font-semibold text-tlgray-800 group-hover:text-blue-600 transition-colors mb-2">{{ $page.Title }}</h2>
-                <p class="text-tlgray-400 text-sm leading-relaxed">{{ $page.Description | default $page.Summary | truncate 160 }}</p>
+                <p class="text-tlgray-700 text-sm leading-relaxed">{{ $page.Description | default $page.Summary | truncate 160 }}</p>
             </a>
         </div>
         {{ end }}

@@ -53,3 +53,114 @@
 .scroll-top:hover {
   background-color: #000;
 }
+/* Article cards (layouts/_default/single.html and layouts/blog/single.html):
+   30% wider than the theme default, rounded, frosted so the watermark shows
+   faintly through, with a gradient accent bar and title underline. */
+.post-wrap { max-width: 73rem; }
+.post-card {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 30px 70px -30px rgba(37, 99, 235, 0.35);
+}
+.post-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(90deg, #2563eb, #8b5cf6 55%, #06b6d4);
+}
+.post-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 24px;
+  pointer-events: none;
+  background: radial-gradient(640px 220px at 100% 0, rgba(139, 92, 246, 0.08), transparent 70%),
+              radial-gradient(520px 220px at 0 0, rgba(37, 99, 235, 0.07), transparent 70%);
+}
+.post-title::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 5px;
+  margin-top: 1rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #8b5cf6, #06b6d4);
+}
+.post-meta { gap: .6rem; }
+.post-meta > div {
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.07);
+  color: #1e3a8a;
+}
+.post-card .content h2 {
+  position: relative;
+  padding-left: .9rem;
+}
+.post-card .content h2::before {
+  content: "";
+  position: absolute;
+  left: 0; top: .2em; bottom: .2em;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #2563eb, #8b5cf6);
+}
+@media (max-width: 767px) {
+  .post-card { border-radius: 18px; }
+  .post-card::before { border-radius: 18px 18px 0 0; }
+  .post-title::after { margin-left: auto; margin-right: auto; }
+}
+
+/* Site-wide watermark: faint floating math symbols and code snippets behind
+   every page. The markup is layouts/partials/watermark.html (included from
+   the footer partial); it is a fixed, non-interactive layer painted behind
+   all content. Pages can dim the math or the code with --wm-math / --wm-code
+   (the software and notes lists favour code). */
+.wm {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  opacity: .55;
+}
+.wm span {
+  position: absolute;
+  white-space: nowrap;
+  font-size: var(--s);
+  transform: rotate(var(--r));
+  animation: wm-float var(--d) ease-in-out infinite alternate;
+}
+.wm .m {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  opacity: var(--wm-math, 1);
+}
+.wm .k {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  opacity: var(--wm-code, 1);
+}
+@keyframes wm-float {
+  from { transform: translateY(0) rotate(var(--r)); }
+  to   { transform: translateY(-18px) rotate(calc(var(--r) + 4deg)); }
+}
+@media (max-width: 700px) {
+  .wm .x { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm span { animation: none; }
+}
+@media print {
+  .wm { display: none; }
+}

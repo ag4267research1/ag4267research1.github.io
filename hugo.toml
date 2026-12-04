@@ -100,16 +100,22 @@ meta_twitter_card = "summary_large_image"
     weight = 5
 
   [[menu.main]]
+    identifier = "experience"
+    name = "Experience"
+    url = "/experience/"
+    weight = 6
+
+  [[menu.main]]
     identifier = "about"
     name = "About"
     url = "/about/"
-    weight = 6
+    weight = 7
 
   [[menu.main]]
     identifier = "contact"
     name = "Contact"
     url = "/contact/"
-    weight = 7
+    weight = 8
 
   # Footer Menu
   [[menu.footer]]

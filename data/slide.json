@@ -7,5 +7,15 @@
     "title": "Proof reveals the structure of mathematics; computation lets us climb its vast landscape.",
     "image": "img/slide/slide02.jpg",
     "color": "text-white drop-shadow-xl"
+  },
+  {
+    "title": "Light takes the fastest path. Water finds the lowest point. Nature has always been optimizing; we're just writing the code.",
+    "image": "img/slide/slide03.jpg",
+    "color": "text-white drop-shadow-xl"
+  },
+  {
+    "title": "Don't descend into arguments with fools. They've spent years mapping every local minimum down there.",
+    "image": "img/slide/slide04.jpg",
+    "color": "text-white drop-shadow-xl"
   }
 ]

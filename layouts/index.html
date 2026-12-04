@@ -12,6 +12,118 @@
 
 {{ define "main" }}
     {{- partial "alert.html" . -}}
+
+    <section class="hi" aria-label="Introduction">
+        <span class="hi-sym s1" aria-hidden="true">∇</span>
+        <span class="hi-sym s2" aria-hidden="true">∂</span>
+        <span class="hi-sym s3" aria-hidden="true">∫</span>
+        <span class="hi-sym s4" aria-hidden="true">ψ</span>
+        <span class="hi-sym s5" aria-hidden="true">Σ</span>
+        <span class="hi-sym s6" aria-hidden="true">⟨ψ|</span>
+
+        <div class="hi-inner">
+            <div class="hi-text">
+                <span class="hi-eyebrow"><i></i> Optimization · PDE · AI · Quantum</span>
+                <h1 class="hi-title">Hi, I’m <span>Anish Ghosh</span></h1>
+                <p class="hi-rotor">I work on <b class="hi-word" data-words='["Quantum Algorithms", "Hybrid Computing", "PDEs", "Optimization", "Numerical Analysis", "PDE-Constrained Optimization", "Quantum-Enhanced Algorithms", "Operator Learning", "AI-Native Numerical Methods", "Quantum Optimal Control"]'>Quantum Algorithms</b><span class="hi-caret" aria-hidden="true"></span></p>
+                <div class="hi-about">{{ .Content }}</div>
+                <div class="hi-cta">
+                    <a class="hi-btn primary" href="{{ "products/" | relURL }}">Research Papers</a>
+                    <a class="hi-btn" href="{{ "experience/" | relURL }}">Experience</a>
+                    <a class="hi-btn" href="{{ "pdfs/resume.pdf" | relURL }}">CV</a>
+                    <a class="hi-btn ghost" href="{{ "about/" | relURL }}">More about me →</a>
+                </div>
+            </div>
+            <div class="hi-photo">
+                <div class="hi-card">
+                    <img src="{{ "img/cv/profile-front-portrait.jpg" | relURL }}" alt="Anish Ghosh" width="750" height="1000">
+                    <i class="hi-corner tl" aria-hidden="true"></i><i class="hi-corner br" aria-hidden="true"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .hi { position: relative; overflow: hidden; padding: 3.5rem 1.25rem 3rem; isolation: isolate; }
+        .hi::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+            background: radial-gradient(520px 320px at 12% 25%, rgba(37,99,235,.14), transparent 70%),
+                        radial-gradient(520px 320px at 88% 20%, rgba(139,92,246,.14), transparent 70%),
+                        radial-gradient(520px 300px at 55% 100%, rgba(6,182,212,.12), transparent 70%);
+            animation: hi-drift 16s ease-in-out infinite alternate; }
+        @keyframes hi-drift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(2%, 2%, 0) scale(1.06); } }
+
+        .hi-sym { position: absolute; z-index: -1; font-family: "Times New Roman", serif; font-style: italic; font-weight: 700; color: rgba(37,99,235,.10); user-select: none; pointer-events: none; animation: hi-float 9s ease-in-out infinite alternate; }
+        .hi-sym.s1 { top: 8%;  left: 5%;  font-size: 5rem; }
+        .hi-sym.s2 { top: 62%; left: 12%; font-size: 3.5rem; color: rgba(139,92,246,.12); animation-delay: -3s; }
+        .hi-sym.s3 { top: 14%; right: 8%; font-size: 6rem; color: rgba(6,182,212,.13); animation-delay: -5s; }
+        .hi-sym.s4 { top: 70%; right: 6%; font-size: 4rem; animation-delay: -2s; }
+        .hi-sym.s5 { top: 40%; left: 45%; font-size: 7rem; color: rgba(139,92,246,.07); animation-delay: -6s; }
+        .hi-sym.s6 { top: 85%; left: 38%; font-size: 2.6rem; color: rgba(6,182,212,.14); animation-delay: -4s; }
+        @keyframes hi-float { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-22px) rotate(5deg); } }
+
+        .hi-inner { max-width: 72rem; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: center; }
+        .hi-eyebrow { display: inline-flex; align-items: center; gap: .55rem; padding: .35rem .9rem; border-radius: 999px; border: 1px solid rgba(37,99,235,.25); background: rgba(255,255,255,.7); backdrop-filter: blur(6px); font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #1d4ed8; }
+        .hi-eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: hi-ping 2s infinite; }
+        @keyframes hi-ping { 70% { box-shadow: 0 0 0 9px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+
+        .hi-title { margin: 1rem 0 .4rem; font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; color: #111827; }
+        .hi-title span { background: linear-gradient(90deg, #2563eb, #8b5cf6 55%, #06b6d4, #2563eb); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hi-shine 6s linear infinite; }
+        @keyframes hi-shine { to { background-position: 200% center; } }
+
+        .hi-rotor { margin: 0 0 1.2rem; font-size: clamp(1.1rem, 2.4vw, 1.5rem); color: #4b5563; min-height: 2.2rem; }
+        .hi-word { color: #2563eb; font-weight: 700; }
+        .hi-caret { display: inline-block; width: 2px; height: 1.2em; margin-left: 3px; vertical-align: -.2em; background: #2563eb; animation: hi-blink 1s steps(1) infinite; }
+        @keyframes hi-blink { 50% { opacity: 0; } }
+
+        .hi-about { max-width: 38rem; color: #4b5563; line-height: 1.7; font-size: 1.05rem; }
+        .hi-about p { margin: 0; }
+
+        .hi-cta { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.6rem; }
+        .hi-btn { display: inline-flex; align-items: center; padding: .65rem 1.3rem; border-radius: 999px; border: 1px solid #d1d5db; background: #fff; color: #1f2937; font-weight: 600; font-size: .95rem; text-decoration: none; transition: transform .2s, box-shadow .2s, border-color .2s, color .2s; }
+        .hi-btn:hover { transform: translateY(-2px); border-color: #2563eb; color: #2563eb; box-shadow: 0 8px 20px rgba(37,99,235,.16); }
+        .hi-btn.primary { border: 0; color: #fff; background: linear-gradient(135deg, #2563eb, #8b5cf6); box-shadow: 0 6px 18px rgba(37,99,235,.35); }
+        .hi-btn.primary:hover { color: #fff; box-shadow: 0 10px 26px rgba(37,99,235,.45); }
+        .hi-btn.ghost { border-color: transparent; background: transparent; color: #2563eb; padding-left: .6rem; }
+        .hi-btn.ghost:hover { box-shadow: none; text-decoration: underline; }
+
+        .hi-photo { display: flex; justify-content: center; padding: 12px; }
+        .hi-card { position: relative; width: 270px; padding: 4px; border-radius: 20px; background: linear-gradient(135deg, #2563eb, #8b5cf6 55%, #06b6d4); box-shadow: 0 22px 50px rgba(37,99,235,.28); transition: transform .4s ease, box-shadow .4s ease; }
+        .hi-card:hover { transform: translateY(-5px) rotate(-1deg); box-shadow: 0 30px 60px rgba(139,92,246,.35); }
+        .hi-card img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; }
+        .hi-corner { position: absolute; width: 28px; height: 28px; pointer-events: none; }
+        .hi-corner.tl { top: -12px; left: -12px; border-top: 3px solid #2563eb; border-left: 3px solid #2563eb; border-top-left-radius: 8px; }
+        .hi-corner.br { bottom: -12px; right: -12px; border-bottom: 3px solid #06b6d4; border-right: 3px solid #06b6d4; border-bottom-right-radius: 8px; }
+
+        @media (max-width: 820px) {
+            .hi { padding-top: 2.5rem; }
+            .hi-inner { grid-template-columns: 1fr; gap: 2rem; text-align: center; }
+            .hi-photo { order: -1; }
+            .hi-card { width: min(68vw, 250px); }
+            .hi-eyebrow { font-size: .62rem; letter-spacing: .06em; padding: .35rem .7rem; }
+            .hi-about { margin-left: auto; margin-right: auto; }
+            .hi-cta { justify-content: center; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hi *, .hi::before { animation: none !important; }
+        }
+    </style>
+    <script>
+        (function () {
+            var el = document.querySelector(".hi-word");
+            if (!el) return;
+            var words = JSON.parse(el.dataset.words), i = 0, n = words[0].length, del = false;
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            function tick() {
+                var w = words[i];
+                if (!del) { n++; el.textContent = w.slice(0, n); if (n === w.length) { del = true; return setTimeout(tick, 1600); } return setTimeout(tick, 60); }
+                n--; el.textContent = w.slice(0, n);
+                if (n === 0) { del = false; i = (i + 1) % words.length; return setTimeout(tick, 250); }
+                setTimeout(tick, 30);
+            }
+            setTimeout(function () { del = true; tick(); }, 1600);
+        })();
+    </script>
+
     {{- partial "slide.html" . -}}
     {{- partial "strip.html" . -}}
 
@@ -26,7 +138,7 @@
                 <time class="block text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">{{ .Date.Format "Jan 2, 2006" }}</time>
                 <a href="{{ .Permalink }}" class="block">
                     <h3 class="text-xl font-semibold text-tlgray-800 group-hover:text-blue-600 transition-colors mb-1">{{ .Title }}</h3>
-                    <p class="text-tlgray-400 text-sm leading-relaxed">{{ .Description | default .Summary | truncate 140 }}</p>
+                    <p class="text-tlgray-700 text-sm leading-relaxed">{{ .Description | default .Summary | truncate 140 }}</p>
                 </a>
             </div>
             {{ end }}
